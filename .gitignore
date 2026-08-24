@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+monitor/monitor
+client/detonate
+samples/benign
+samples/fakemal
+samples/files/
+.DS_Store

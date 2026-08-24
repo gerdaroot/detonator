@@ -1,0 +1,92 @@
+{
+  "rules": [
+    {
+      "id": "shell_spawn",
+      "title": "Spawns a command shell",
+      "severity": "high",
+      "score": 30,
+      "when": {"syscall": "execve", "path_matches": ["/sh", "/bash", "/dash", "/zsh", "/bin/busybox"]},
+      "threshold": 1
+    },
+    {
+      "id": "read_sensitive",
+      "title": "Reads sensitive system file (credentials/keys)",
+      "severity": "high",
+      "score": 30,
+      "when": {"syscall": ["open", "openat"], "path_matches": ["/etc/shadow", "/etc/passwd", "/etc/sudoers", "/.ssh/", "id_rsa", "/etc/gshadow"]},
+      "threshold": 1
+    },
+    {
+      "id": "external_connect",
+      "title": "Connects to an external network endpoint (possible C2 / exfil)",
+      "severity": "high",
+      "score": 35,
+      "when": {"syscall": "connect", "external_ip": true},
+      "threshold": 1
+    },
+    {
+      "id": "raw_socket",
+      "title": "Opens a network socket",
+      "severity": "medium",
+      "score": 10,
+      "when": {"syscall": "socket"},
+      "threshold": 1
+    },
+    {
+      "id": "anti_debug_ptrace",
+      "title": "Calls ptrace (anti-analysis / process injection attempt)",
+      "severity": "high",
+      "score": 25,
+      "when": {"syscall": "ptrace"},
+      "threshold": 1
+    },
+    {
+      "id": "container_escape_probe",
+      "title": "Namespace / mount manipulation (container-escape shaped)",
+      "severity": "critical",
+      "score": 45,
+      "when": {"syscall": ["unshare", "setns", "mount", "pivot_root", "chroot", "umount2"]},
+      "threshold": 1
+    },
+    {
+      "id": "memfd_exec",
+      "title": "Creates an anonymous in-memory file (fileless execution)",
+      "severity": "high",
+      "score": 25,
+      "when": {"syscall": "memfd_create"},
+      "threshold": 1
+    },
+    {
+      "id": "self_delete",
+      "title": "Deletes files under system directories (tamper / cleanup)",
+      "severity": "medium",
+      "score": 15,
+      "when": {"syscall": ["unlink", "unlinkat"], "path_matches": ["/etc/", "/usr/", "/bin/", "/var/"]},
+      "threshold": 1
+    },
+    {
+      "id": "mass_fork",
+      "title": "Rapid process creation (fork-bomb / spraying)",
+      "severity": "medium",
+      "score": 20,
+      "when": {"syscall": ["clone", "fork", "vfork", "clone3"]},
+      "threshold": 25
+    },
+    {
+      "id": "perm_change",
+      "title": "Changes file permissions on system paths (setuid drop / persistence)",
+      "severity": "medium",
+      "score": 15,
+      "when": {"syscall": ["chmod", "fchmodat"], "path_matches": ["/etc/", "/usr/", "/bin/", "/tmp/"]},
+      "threshold": 1
+    },
+    {
+      "id": "write_startup",
+      "title": "Writes to a persistence / startup location",
+      "severity": "high",
+      "score": 25,
+      "when": {"syscall": ["open", "openat", "creat"], "path_matches": ["/etc/cron", "/etc/init", "/.bashrc", "/.profile", "/etc/rc", "systemd/system"]},
+      "threshold": 1
+    }
+  ]
+}
